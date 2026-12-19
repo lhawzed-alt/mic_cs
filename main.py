@@ -21,7 +21,7 @@ app = FastAPI(title="AI Model Gateway", version="1.0.0")
 
 class ChatMessage(BaseModel):
     role: str
-    content: str
+    content: Any
 
 
 class ChatCompletionRequest(BaseModel):
@@ -59,7 +59,15 @@ async def list_models():
 @app.post("/v1/chat/completions")
 async def chat_completions(request: ChatCompletionRequest):
     try:
-        messages = [{"role": msg.role, "content": msg.content} for msg in request.messages]
+        messages = []
+        for msg in request.messages:
+            content = msg.content
+            if isinstance(content, list):
+                content = "".join(
+                    block.get("text", "") if isinstance(block, dict) else str(block)
+                    for block in content
+                )
+            messages.append({"role": msg.role, "content": content})
         
         kwargs = {}
         if request.temperature is not None:
