@@ -6,6 +6,14 @@ from typing import List, Dict, Any, Optional
 import uvicorn
 from client import model_client, ModelClient
 from config import config_manager, ModelConfig
+import sys
+import os
+
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, "w")
+
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, "w")
 
 
 app = FastAPI(title="AI Model Gateway", version="1.0.0")
@@ -150,7 +158,7 @@ async def health_check():
 
 @app.get("/console", response_class=HTMLResponse)
 async def console():
-    with open("console.html", "r", encoding="utf-8") as f:
+    with open("./console.html", "r", encoding="utf-8") as f:
         return f.read()
 
 
@@ -160,4 +168,4 @@ async def root():
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8880)
